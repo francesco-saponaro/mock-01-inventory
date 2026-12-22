@@ -13,12 +13,22 @@ pnpm check    # lint, typecheck, tests
 - Node 24 and pnpm 12 (pinned in `packageManager`).
 - The API listens on port 3000. Nothing reads the port from the environment yet.
 - No database. Vitest skips `*.integration.test.ts` files unless `DATABASE_URL` is set.
+- **Upload Size**: 1 to 1000
+- **Rejection if one bad item**: Only that item, reported with its position and the reason.
+- **Same server and software repeated**: Keep newest.
+- **Not reported in 30 days**: counted from lastSeen to now
 
 ## Plan
 
 1. A skeleton that passes `pnpm check`: health route, one test, strict TypeScript and lint. (This step.)
 2. Add the inventory routes one at a time, test first, with every request checked by a zod schema.
 3. Add CI and protect `main`.
+
+4. What comes in, and what do I check? the client sends a JSON body with a list called items, 1 to 1,000 of them, under 1 MB. Each item should have a host, software, version and lastSeen date. I check the list once, then each item on its own.
+5. What gets rejected, and how is it reported? a bad item doesn't fail the upload. It's skipped and reported with its position and the reason.
+6. Where do the rules live? one pure function, summarise(items, now). It groups items by server (host names trimmed and lowercased), keeps the newest version when the same software appears twice, and marks a server stale when it hasn't reported for more than 30 days. The current time is passed in, so tests choose it.
+7. What goes out? POST /uploads returns the servers and the rejected items.
+8. What am I not building today? saving uploads, login, history between uploads.
 
 ## Decisions
 

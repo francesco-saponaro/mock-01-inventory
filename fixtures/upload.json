@@ -1,0 +1,16 @@
+{
+  "items": [
+    { "host": "web-01", "software": "nginx", "version": "1.27.3", "lastSeen": "2026-12-21T08:00:00Z" },
+    { "host": "web-01", "software": "node", "version": "22.12.0", "lastSeen": "2026-12-21T08:00:00Z" },
+    { "host": "WEB-01 ", "software": "openssl", "version": "3.4.0", "lastSeen": "2026-12-20T14:30:00Z" },
+    { "host": "web-02", "software": "nginx", "version": "1.26.2", "lastSeen": "2026-12-20T09:15:00Z" },
+    { "host": "web-02", "software": "node", "version": "20.18.1", "lastSeen": "last tuesday" },
+    { "host": "web-02", "software": "openssl", "version": "3.3.2", "lastSeen": "2026-12-20T09:15:00Z" },
+    { "host": "db-01", "software": "postgresql", "version": "16.4", "lastSeen": "2026-12-01T03:00:00Z" },
+    { "host": "db-01", "software": "postgresql", "version": "17.2", "lastSeen": "2026-12-19T03:00:00Z" },
+    { "host": "db-01", "software": "openssl", "version": "3.0.15", "lastSeen": "2026-12-19T03:00:00Z" },
+    { "host": "cache-01", "software": "redis", "version": "7.2.6", "lastSeen": "2026-11-12T22:00:00Z" },
+    { "host": "cache-01", "software": "openssl", "version": "3.0.13", "lastSeen": "2026-11-12T22:00:00Z" },
+    { "software": "nginx", "version": "1.25.4", "lastSeen": "2026-12-18T11:45:00Z" }
+  ]
+}
