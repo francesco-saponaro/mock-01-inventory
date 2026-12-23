@@ -37,12 +37,15 @@ pnpm check    # lint, typecheck, tests
 - ESM with NodeNext, so relative imports end in `.js`.
 - Coverage uses v8 and writes text and cobertura reports, so CI can read it later.
 - The rules for coding agents are in `AGENTS.md`. Agents don't switch branches (`branches: human`) and don't touch `.github/`.
+- Each item checked on its own
+- Newest lastSeen wins
 
 ## Limits
 
 - The only route is `/health`. zod is installed but nothing uses it yet.
 - No CI, no pre-commit hook and no secret scan yet.
 - No build step. `pnpm dev` runs the source through tsx.
+- No db, so nothing is stored between uploads
 
 ## Next steps
 
