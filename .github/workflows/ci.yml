@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm lint
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm typecheck
+
+  repo-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lockfile, no .env, README Limits section
+        shell: bash
+        run: |
+          status=0
+          test -f pnpm-lock.yaml || { echo "::error::pnpm-lock.yaml is missing"; status=1; }
+          envs=$(git ls-files | grep -E '(^|/)\.env(\..*)?$' | grep -vE '(^|/)\.env\.example$' || true)
+          [ -z "$envs" ] || { echo "::error::.env files must not be committed: $envs"; status=1; }
+          grep -qE '^## Limits[[:space:]]*$' README.md || { echo "::error file=README.md::README.md has no '## Limits' section"; status=1; }
+          exit $status
+
+  test:
+    needs: [lint, typecheck, repo-check]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Run tests
+        run: pnpm test --reporter=default --reporter=github-actions --reporter=junit --outputFile.junit=reports/junit.xml
+      - name: Save junit report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit
+          path: reports/junit.xml
+          if-no-files-found: warn
