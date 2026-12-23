@@ -56,3 +56,20 @@ jobs:
           name: junit
           path: reports/junit.xml
           if-no-files-found: warn
+
+  ci-ok:
+    if: ${{ always() }}
+    needs: [lint, typecheck, repo-check, test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed
+        shell: bash
+        env:
+          RESULTS: lint=${{ needs.lint.result }} typecheck=${{ needs.typecheck.result }} repo-check=${{ needs.repo-check.result }} test=${{ needs.test.result }}
+          NOT_OK: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
+        run: |
+          echo "$RESULTS"
+          if [ "$NOT_OK" = "true" ]; then
+            echo "::error::A required job failed, was cancelled or was skipped: $RESULTS"
+            exit 1
+          fi
